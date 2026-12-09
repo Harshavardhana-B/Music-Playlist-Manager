@@ -1,9 +1,12 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Playlist {
 
     Song head;
     Song tail;
 
-    public void addSong(String title, String filePath) {
+    public synchronized void addSong(String title, String filePath) {
 
         Song newSong = new Song(title, filePath);
 
@@ -18,7 +21,7 @@ public class Playlist {
         System.out.println(title + " added to playlist!");
     }
 
-    public void displayPlaylist() {
+    public synchronized void displayPlaylist() {
 
         if (head == null) {
             System.out.println("Playlist is empty!");
@@ -37,7 +40,7 @@ public class Playlist {
         }
     }
 
-    public Song searchSong(String title) {
+    public synchronized Song searchSong(String title) {
 
         Song current = head;
 
@@ -53,13 +56,13 @@ public class Playlist {
         return null;
     }
 
-    public void deleteSong(String title) {
+    public synchronized boolean deleteSong(String title) {
 
         Song current = searchSong(title);
 
         if (current == null) {
             System.out.println("Song not found!");
-            return;
+            return false;
         }
 
         if (current == head) {
@@ -79,5 +82,18 @@ public class Playlist {
         }
 
         System.out.println(current.title + " deleted successfully!");
+        return true;
+    }
+
+    public synchronized List<Song> getSongs() {
+        List<Song> songs = new ArrayList<>();
+        Song current = head;
+
+        while (current != null) {
+            songs.add(current);
+            current = current.next;
+        }
+
+        return songs;
     }
 }
